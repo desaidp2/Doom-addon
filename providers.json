@@ -13,7 +13,7 @@
         "tv"
       ],
       "filename": "providers/4khdhub.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "m3u8"
@@ -34,7 +34,7 @@
         "tv"
       ],
       "filename": "providers/4khdhub_tv.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "m3u8"
@@ -55,7 +55,7 @@
         "tv"
       ],
       "filename": "providers/4khdhub_yoruix.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "m3u8"
@@ -76,7 +76,7 @@
         "tv"
       ],
       "filename": "providers/hdhub4u.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "m3u8"
@@ -97,7 +97,7 @@
         "tv"
       ],
       "filename": "providers/hdhub4u_murph.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -120,7 +120,7 @@
         "tv"
       ],
       "filename": "providers/moviebox_murph.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -143,7 +143,7 @@
         "tv"
       ],
       "filename": "providers/movies4u_murph.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -166,7 +166,7 @@
         "tv"
       ],
       "filename": "providers/hdhub4u_yoruix.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -189,7 +189,7 @@
         "tv"
       ],
       "filename": "providers/moviebox_yoruix.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mpd"
@@ -211,7 +211,7 @@
         "tv"
       ],
       "filename": "providers/netmirror_yoruix.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -234,7 +234,7 @@
         "tv"
       ],
       "filename": "providers/uhdmovies_yoruix.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -257,7 +257,7 @@
         "tv"
       ],
       "filename": "providers/movieblast_yoruix.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -394,7 +394,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_4khdhub.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -417,7 +417,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_hdhub4u.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -440,7 +440,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_debridvault.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -463,7 +463,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_signalvault.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -486,7 +486,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_usenetvault.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -509,7 +509,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_streamvault.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -555,7 +555,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_vegamovies.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -578,7 +578,7 @@
         "tv"
       ],
       "filename": "providers/cinefreak.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mkv",
         "mp4"
@@ -600,7 +600,7 @@
         "tv"
       ],
       "filename": "providers/fibwatch.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mkv",
         "m3u8"
@@ -622,7 +622,7 @@
         "tv"
       ],
       "filename": "providers/playimdb.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -645,7 +645,7 @@
         "tv"
       ],
       "filename": "providers/webstreamrmbg.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -714,7 +714,7 @@
         "tv"
       ],
       "filename": "providers/aiostreams.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -737,7 +737,7 @@
         "tv"
       ],
       "filename": "providers/hindmoviez.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -760,7 +760,7 @@
         "tv"
       ],
       "filename": "providers/movieblast.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -785,7 +785,7 @@
         "tv"
       ],
       "filename": "providers/4khdhub_murph.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -808,7 +808,7 @@
         "tv"
       ],
       "filename": "providers/moviebox.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -831,7 +831,7 @@
         "tv"
       ],
       "filename": "providers/4khdhubnew.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -854,7 +854,7 @@
         "tv"
       ],
       "filename": "providers/movieboxhindi.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -876,7 +876,7 @@
         "tv"
       ],
       "filename": "providers/movies4u.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -899,7 +899,7 @@
         "tv"
       ],
       "filename": "providers/uhdmovies.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -922,7 +922,7 @@
         "tv"
       ],
       "filename": "providers/moviesdrive.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -945,7 +945,7 @@
         "tv"
       ],
       "filename": "providers/netmirror.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -968,7 +968,7 @@
         "tv"
       ],
       "filename": "providers/peachify.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -991,7 +991,7 @@
         "tv"
       ],
       "filename": "providers/vegamovies.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -1014,7 +1014,7 @@
         "tv"
       ],
       "filename": "providers/vidlink.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "m3u8"
@@ -1035,7 +1035,7 @@
         "tv"
       ],
       "filename": "providers/streamflix.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "m3u8"
