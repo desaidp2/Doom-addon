@@ -264,7 +264,7 @@ const addonManifests = Object.fromEntries(
       id: `${manifest.id}.${slug}`,
       name: group.name,
       description: slug === "mediafusion"
-        ? `${group.name} provider group for Doom-addon. Passes MediaFusion streams through with Hindi/English detection, blocked source-tag filtering, cached/playable placeholder rejection, and Hindi-first quality/size sorting.`
+        ? `${group.name} provider group for Doom-addon. Passes through MediaFusion streams in all languages, with blocked source-tag filtering, cached/playable placeholder rejection, and quality/size sorting.`
         : slug === "aiostreams"
           ? `${group.name} provider group for Doom-addon. Passes AIOStreams streams through without Umbrella formatting or extra filtering.`
           : slug === "torbox"
@@ -709,10 +709,6 @@ function hasBlockedMediaFusionTag(stream) {
     .test(mediaFusionStreamText(stream));
 }
 
-function hasAllowedMediaFusionLanguage(stream) {
-  const text = mediaFusionStreamText(stream);
-  return /\b(?:hindi|hin|english|eng)\b/i.test(text);
-}
 
 function hasAllowedPassthroughLanguage(stream) {
   const text = mediaFusionStreamText(stream);
@@ -2190,16 +2186,12 @@ async function collectProviderStreams(provider, parsed, tmdbId, mediaInfo, reque
 
     if (provider.id === "mediafusion") {
       const mediaFusionStreams = passthroughStreamsForProvider.filter((stream) => {
-          if (hasBlockedMediaFusionTag(stream)) {
-            console.log(`[MediaFusion] Rejected blocked source tag: ${stream.name || stream.title || stream.url}`);
-            return false;
-          }
-          if (!hasAllowedMediaFusionLanguage(stream)) {
-            console.log(`[MediaFusion] Rejected non Hindi/English stream: ${stream.name || stream.title || stream.url}`);
-            return false;
-          }
-          return true;
-        });
+        if (hasBlockedMediaFusionTag(stream)) {
+          console.log(`[MediaFusion] Rejected blocked source tag: ${stream.name || stream.title || stream.url}`);
+          return false;
+        }
+        return true;
+      });
       return (await filterMediaFusionStreams(mediaFusionStreams))
         .map((stream) => markPassthroughStream(stream, provider));
     }
