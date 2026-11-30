@@ -691,7 +691,7 @@
         "tv"
       ],
       "filename": "providers/mediafusion.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
