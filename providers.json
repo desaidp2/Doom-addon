@@ -279,7 +279,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_emby.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -302,7 +302,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_mkvcinemas.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -325,7 +325,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_lotusvault.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -348,7 +348,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_archivevault.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -371,7 +371,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_uhdmovies.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
@@ -532,7 +532,7 @@
         "tv"
       ],
       "filename": "providers/flix_streams_other.js",
-      "enabled": false,
+      "enabled": true,
       "formats": [
         "mp4",
         "mkv",
