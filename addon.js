@@ -10,6 +10,7 @@ const STREAM_PROBE_TIMEOUT_MS = Number(process.env.STREAM_PROBE_TIMEOUT_MS || 80
 const STREAM_PROBE_CONCURRENCY = Number(process.env.STREAM_PROBE_CONCURRENCY || 6);
 const STREAM_CACHE_TTL_MS = Number(process.env.STREAM_CACHE_TTL_MS || 10 * 60 * 1000);
 const STREAM_CACHE_MAX_ENTRIES = Number(process.env.STREAM_CACHE_MAX_ENTRIES || 100);
+const MAX_STREAM_SIZE_BYTES = 15 * 1024 * 1024 * 1024; // 15 GiB global cap; streams with unknown size are allowed.
 const STREAM_FAST_PROVIDER_WAIT_MS = Number(process.env.STREAM_FAST_PROVIDER_WAIT_MS || 4500);
 const STREAM_FAST_PROBE_TIMEOUT_MS = Number(process.env.STREAM_FAST_PROBE_TIMEOUT_MS || 2500);
 const MEDIAFUSION_PROBE_TIMEOUT_MS = Number(process.env.MEDIAFUSION_PROBE_TIMEOUT_MS || 8000);
@@ -2347,7 +2348,14 @@ async function finalizeStreams(providerResults, options = {}) {
     probeOnlyRequired: options.probeOnlyRequired,
     probeTimeoutMs: options.probeTimeoutMs
   });
-  const qualityMatchedStreams = filterStreamsByQualityBand([...playableStreams, ...passthrough], options.qualityBand);
+  const combinedStreams = [...playableStreams, ...passthrough];
+  const sizeFilteredStreams = combinedStreams.filter((stream) => {
+    const sizeBytes = streamSizeBytes(stream);
+    if (!sizeBytes || sizeBytes <= MAX_STREAM_SIZE_BYTES) return true;
+    console.log(`[SIZE FILTER] Rejected stream above 15 GiB: ${stream.name || stream.title || stream.url} (${formatBytes(sizeBytes)})`);
+    return false;
+  });
+  const qualityMatchedStreams = filterStreamsByQualityBand(sizeFilteredStreams, options.qualityBand);
   console.log(`[OPEN FILTER TRACE] raw=${streams.length} passthrough=${passthrough.length} regular=${regularStreams.length} titleMatched=${mediaMatchedStreams.length} deduped=${dedupedStreams.length} probed=${playableStreams.length} quality=${qualityMatchedStreams.length} band=${options.qualityBand || "all"}`);
   return sortStreams(qualityMatchedStreams, { qualityBand: options.qualityBand });
 }
