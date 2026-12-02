@@ -269,7 +269,7 @@ const addonManifests = Object.fromEntries(
         : slug === "aiostreams"
           ? `${group.name} provider group for Doom-addon. Passes AIOStreams streams through without Umbrella formatting or extra filtering.`
           : slug === "torbox"
-            ? `${group.name} provider group for Doom-addon. Passes Torbox streams through unchanged, then applies only sorting and quality-tab filtering.`
+            ? `${group.name} provider group for Doom-addon. Matches streams from the user’s own TorBox library and routes playback through a server-side TorBox link handler.`
           : group.qualityBand
             ? `${group.name} quality group for Doom-addon. Uses all enabled providers and keeps the main add-on rules, with streams routed by quality.`
             : `${group.name} provider group for Doom-addon. Uses the same Umbrella formatting, filtering, sorting, and playable checks as the main add-on.`
