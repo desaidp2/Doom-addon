@@ -13,6 +13,8 @@ const ASSETS_DIR = path.join(__dirname, "assets");
 const AIO_REDIRECT_TTL_MS = Number(process.env.AIO_REDIRECT_TTL_MS || 30 * 60 * 1000);
 const AIO_REDIRECT_PREWARM_LIMIT = Number(process.env.AIO_REDIRECT_PREWARM_LIMIT || 12);
 const AIO_REDIRECT_MAX_HOPS = Number(process.env.AIO_REDIRECT_MAX_HOPS || 5);
+const AIO_REDIRECT_MAX_ENTRIES = Math.max(100, Number(process.env.AIO_REDIRECT_MAX_ENTRIES || 5000));
+const AIO_REDIRECT_FETCH_TIMEOUT_MS = Math.max(1000, Number(process.env.AIO_REDIRECT_FETCH_TIMEOUT_MS || 8000));
 const aioRedirectEntries = new Map();
 
 function sendJson(response, statusCode, payload, cacheSeconds = 0) {
@@ -171,6 +173,11 @@ function rememberAioRedirect(stream, streamRequest, shouldPrewarm = false) {
     expiresAt: Date.now() + AIO_REDIRECT_TTL_MS
   };
   aioRedirectEntries.set(token, entry);
+  while (aioRedirectEntries.size > AIO_REDIRECT_MAX_ENTRIES) {
+    const oldestToken = aioRedirectEntries.keys().next().value;
+    if (!oldestToken) break;
+    aioRedirectEntries.delete(oldestToken);
+  }
   if (shouldPrewarm) {
     prewarmAioRedirect(entry);
   }
@@ -234,7 +241,8 @@ async function resolveAioHandoffUrl(playbackUrl) {
         "Range": "bytes=0-1",
         "User-Agent": "Doom-addon/1.0"
       },
-      redirect: "manual"
+      redirect: "manual",
+      signal: AbortSignal.timeout(AIO_REDIRECT_FETCH_TIMEOUT_MS)
     });
 
     if (response.body && typeof response.body.cancel === "function") {
