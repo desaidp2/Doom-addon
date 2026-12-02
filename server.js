@@ -140,6 +140,11 @@ function redirectTorboxStreams(streams, origin) {
       fileId,
       expiresAt: Date.now() + TORBOX_REDIRECT_TTL_MS
     });
+    while (torboxRedirectEntries.size > 5000) {
+      const oldestToken = torboxRedirectEntries.keys().next().value;
+      if (!oldestToken) break;
+      torboxRedirectEntries.delete(oldestToken);
+    }
     return Object.assign({}, publicStream, {
       url: origin + "/torbox-redirect/" + encodeURIComponent(token)
     });
@@ -165,12 +170,18 @@ async function handleTorboxRedirect(response, token) {
   requestUrl.searchParams.set("file_id", String(entry.fileId));
   requestUrl.searchParams.set("redirect", "true");
 
-  const upstream = await fetch(requestUrl, {
-    method: "GET",
-    redirect: "manual",
-    headers: { Accept: "*/*", "User-Agent": "Doom-addon/3.0" },
-    signal: AbortSignal.timeout(20000)
-  });
+  let upstream;
+  try {
+    upstream = await fetch(requestUrl, {
+      method: "GET",
+      redirect: "manual",
+      headers: { Accept: "*/*", "User-Agent": "Doom-addon/3.0" },
+      signal: AbortSignal.timeout(20000)
+    });
+  } catch {
+    sendJson(response, 502, { error: "TorBox playback request failed" });
+    return;
+  }
   const location = upstream.headers.get("location");
   if (location && upstream.status >= 300 && upstream.status < 400) {
     let destination;
