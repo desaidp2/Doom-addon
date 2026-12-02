@@ -10,7 +10,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --check addon.js && node --check server.js"
+    "test": "node --check addon.js && node --check server.js && node --check providers/torbox.js"
   },
   "dependencies": {
     "cheerio-without-node-native": "^0.20.2",
