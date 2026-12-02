@@ -660,7 +660,7 @@
     {
       "id": "torbox",
       "name": "Torbox",
-      "description": "Torbox AIOStreams instance passed through unchanged with Doom-addon sorting and quality-tab filtering only",
+      "description": "Streams matched only against the user’s existing TorBox library using the official TorBox API",
       "version": "1.0.0",
       "author": "ummarm",
       "supportedTypes": [
