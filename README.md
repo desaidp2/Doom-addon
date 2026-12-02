@@ -96,11 +96,11 @@ STREAM_CACHE_TTL_MS=600000 npm start
 ```
 
 The add-on also returns a TV-safe stream batch while very slow providers keep
-finishing in the background. The default provider wait is 25 seconds so the
-first response includes as many streams as possible before TV clients time out:
+finishing in the background. The default provider wait is 4.5 seconds so the
+first response can return quickly while slower providers continue in the background:
 
 ```sh
-STREAM_FAST_PROVIDER_WAIT_MS=25000 npm start
+STREAM_FAST_PROVIDER_WAIT_MS=4500 npm start
 ```
 
 Flix-Streams wrappers use the configured Flix-Streams manifest URL. The checked-in
