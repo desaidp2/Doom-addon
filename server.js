@@ -111,10 +111,9 @@ function cleanupAioRedirectEntries() {
 }
 
 function parseTorboxRedirectPath(pathname) {
-  const match = pathname.match(/^\\/torbox-redirect\\/([a-f0-9-]+)$/i);
+  const match = pathname.match(/^\/torbox-redirect\/([a-f0-9-]+)$/i);
   return match ? decodeURIComponent(match[1]) : null;
 }
-
 function cleanupTorboxRedirectEntries() {
   const now = Date.now();
   for (const [token, entry] of torboxRedirectEntries) {
