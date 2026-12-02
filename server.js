@@ -6,6 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const { manifest, addonManifests, getCatalog, getMeta, getStreams, scopeHasProvider, parseStremioId } = require("./addon");
 const aioStreamsProvider = require("./providers/aiostreams");
+const torboxProvider = require("./providers/torbox");
 
 const PORT = Number(process.env.PORT || 7000);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -16,6 +17,8 @@ const AIO_REDIRECT_MAX_HOPS = Number(process.env.AIO_REDIRECT_MAX_HOPS || 5);
 const AIO_REDIRECT_MAX_ENTRIES = Math.max(100, Number(process.env.AIO_REDIRECT_MAX_ENTRIES || 5000));
 const AIO_REDIRECT_FETCH_TIMEOUT_MS = Math.max(1000, Number(process.env.AIO_REDIRECT_FETCH_TIMEOUT_MS || 8000));
 const aioRedirectEntries = new Map();
+const TORBOX_REDIRECT_TTL_MS = Math.max(60 * 1000, Number(process.env.TORBOX_REDIRECT_TTL_MS || 30 * 60 * 1000));
+const torboxRedirectEntries = new Map();
 
 function sendJson(response, statusCode, payload, cacheSeconds = 0) {
   const body = JSON.stringify(payload);
@@ -106,6 +109,110 @@ function cleanupAioRedirectEntries() {
       aioRedirectEntries.delete(token);
     }
   }
+}
+
+function parseTorboxRedirectPath(pathname) {
+  const match = pathname.match(/^\\/torbox-redirect\\/([a-f0-9-]+)$/i);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function cleanupTorboxRedirectEntries() {
+  const now = Date.now();
+  for (const [token, entry] of torboxRedirectEntries) {
+    if (!entry || entry.expiresAt <= now) torboxRedirectEntries.delete(token);
+  }
+}
+
+function redirectTorboxStreams(streams, origin) {
+  if (!Array.isArray(streams)) return streams;
+  cleanupTorboxRedirectEntries();
+  return streams.map((stream) => {
+    if (!stream || typeof stream !== "object") return stream;
+    const metadata = stream._torboxDownload;
+    const { _torboxDownload, ...publicStream } = stream;
+    if (!metadata) return publicStream;
+    const torrentId = Number(metadata.torrentId);
+    const fileId = Number(metadata.fileId);
+    if (!Number.isSafeInteger(torrentId) || torrentId <= 0 || !Number.isSafeInteger(fileId) || fileId <= 0) {
+      return publicStream;
+    }
+    const token = crypto.randomUUID();
+    torboxRedirectEntries.set(token, {
+      torrentId,
+      fileId,
+      expiresAt: Date.now() + TORBOX_REDIRECT_TTL_MS
+    });
+    return Object.assign({}, publicStream, {
+      url: origin + "/torbox-redirect/" + encodeURIComponent(token)
+    });
+  });
+}
+
+async function handleTorboxRedirect(response, token) {
+  cleanupTorboxRedirectEntries();
+  const entry = torboxRedirectEntries.get(token);
+  if (!entry) {
+    sendJson(response, 410, { error: "TorBox playback link expired; refresh the stream list" });
+    return;
+  }
+  const apiKey = String(process.env.TORBOX_API_KEY || "").trim();
+  if (!apiKey) {
+    sendJson(response, 503, { error: "TorBox is not configured on the server" });
+    return;
+  }
+
+  const requestUrl = new URL("https://api.torbox.app/v1/api/torrents/requestdl");
+  requestUrl.searchParams.set("token", apiKey);
+  requestUrl.searchParams.set("torrent_id", String(entry.torrentId));
+  requestUrl.searchParams.set("file_id", String(entry.fileId));
+  requestUrl.searchParams.set("redirect", "true");
+
+  const upstream = await fetch(requestUrl, {
+    method: "GET",
+    redirect: "manual",
+    headers: { Accept: "*/*", "User-Agent": "Doom-addon/3.0" },
+    signal: AbortSignal.timeout(20000)
+  });
+  const location = upstream.headers.get("location");
+  if (location && upstream.status >= 300 && upstream.status < 400) {
+    let destination;
+    try { destination = new URL(location); } catch { destination = null; }
+    if (!destination || destination.protocol !== "https:") {
+      sendJson(response, 502, { error: "TorBox returned an invalid playback redirect" });
+      return;
+    }
+    response.writeHead(302, {
+      "Access-Control-Allow-Origin": "*",
+      "Cache-Control": "no-store",
+      "Location": destination.toString()
+    });
+    response.end();
+    return;
+  }
+
+  if (upstream.ok) {
+    const payload = await upstream.json().catch(() => null);
+    const link = typeof payload?.data === "string" ? payload.data
+      : payload?.data?.url || payload?.data?.download_url || "";
+    if (link) {
+      let destination;
+      try { destination = new URL(link); } catch { destination = null; }
+      if (destination && destination.protocol === "https:") {
+        response.writeHead(302, {
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "no-store",
+          "Location": destination.toString()
+        });
+        response.end();
+        return;
+      }
+    }
+  }
+
+  sendJson(response, upstream.status >= 400 ? upstream.status : 502, {
+    error: "TorBox could not create a playback link",
+    status: upstream.status
+  });
 }
 
 function isAioPlaybackUrl(value) {
@@ -305,6 +412,12 @@ const server = http.createServer(async (request, response) => {
       return;
     }
 
+    const torboxRedirectToken = parseTorboxRedirectPath(url.pathname);
+    if (torboxRedirectToken) {
+      await handleTorboxRedirect(response, torboxRedirectToken);
+      return;
+    }
+
     const aioRedirectToken = parseAioRedirectPath(url.pathname);
     if (aioRedirectToken) {
       await handleAioRedirect(response, aioRedirectToken);
@@ -394,7 +507,9 @@ const server = http.createServer(async (request, response) => {
       const cacheSeconds = disableStreamCache ? 0 : 300;
       const responseStreams = scopeHasProvider(streamRequest.scope, "aiostreams")
         ? redirectAioStreams(streams, streamRequest, url.origin)
-        : streams;
+        : scopeHasProvider(streamRequest.scope, "torbox")
+          ? redirectTorboxStreams(streams, url.origin)
+          : streams;
       const sourceLabel = process.env.DOOM_PROVIDER_MODE === "flix" ? "Doom FlixStreams"
         : process.env.DOOM_PROVIDER_MODE === "torbox" ? "Doom Torbox"
         : process.env.DOOM_PROVIDER_MODE === "lite" || process.env.DOOM_EXCLUDE_FLIXSTREAMS_TORBOX === "1" ? "Doom Lite"
