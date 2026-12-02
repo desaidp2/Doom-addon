@@ -4,7 +4,7 @@
 // It does not search for, add, or download third-party content.
 const API_BASE = "https://api.torbox.app/v1/api";
 const CACHE_TTL_MS = 2 * 60 * 1000;
-const VIDEO_EXTENSIONS = /\\.(?:mkv|mp4|m4v|webm|avi|mov)$/i;
+const VIDEO_EXTENSIONS = /\.(?:mkv|mp4|m4v|webm|avi|mov)$/i;
 const STOP_WORDS = new Set(["a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with"]);
 let cachedLibrary = null;
 let cachedAt = 0;
@@ -14,7 +14,7 @@ function normalizeText(value) {
   return String(value || "")
     .toLowerCase()
     .normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
@@ -36,7 +36,7 @@ function titleMatches(candidate, mediaInfo) {
   if (matched.length < required) return false;
 
   const year = String(mediaInfo && mediaInfo.year || "");
-  if (year && /\\b(?:19|20|21)\\d{2}\\b/.test(candidateText) && !candidateText.includes(year)) return false;
+  if (year && /\b(?:19|20|21)\d{2}\b/.test(candidateText) && !candidateText.includes(year)) return false;
   return true;
 }
 
@@ -134,7 +134,7 @@ async function getStreams(tmdbId, mediaType = "movie", season = null, episode = 
 
     return candidates.slice(0, 20).map((file) => ({
       name: "TorBox | " + file.filename,
-      title: file.filename + (file.size > 0 ? "\\n" + (file.size / (1024 ** 3)).toFixed(2) + " GB" : ""),
+      title: file.filename + (file.size > 0 ? "\n" + (file.size / (1024 ** 3)).toFixed(2) + " GB" : ""),
       description: "Your TorBox library",
       url: "https://torbox.invalid/stream/" + file.torrentId + "/" + file.fileId,
       _torboxDownload: { torrentId: file.torrentId, fileId: file.fileId },
