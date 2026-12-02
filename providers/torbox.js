@@ -123,8 +123,7 @@ async function getStreams(tmdbId, mediaType = "movie", season = null, episode = 
   try {
     const library = await fetchLibrary();
     const candidates = library.filter((file) => {
-      const evidence = file.filename + " " + file.torrentName;
-      if (!titleMatches(evidence, mediaInfo)) return false;
+      if (!titleMatches(file.filename, mediaInfo)) return false;
       if (mediaType === "tv" || mediaType === "series") {
         return Number.isInteger(Number(season)) && Number.isInteger(Number(episode))
           && episodeMatches(file.filename, Number(season), Number(episode));
