@@ -6,7 +6,6 @@ const fs = require("fs");
 const path = require("path");
 const { manifest, addonManifests, getCatalog, getMeta, getStreams, scopeHasProvider, parseStremioId } = require("./addon");
 const aioStreamsProvider = require("./providers/aiostreams");
-const torboxProvider = require("./providers/torbox");
 
 const PORT = Number(process.env.PORT || 7000);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -505,11 +504,13 @@ const server = http.createServer(async (request, response) => {
         || scopeHasProvider(streamRequest.scope, "aiostreams")
         || scopeHasProvider(streamRequest.scope, "torbox");
       const cacheSeconds = disableStreamCache ? 0 : 300;
-      const responseStreams = scopeHasProvider(streamRequest.scope, "aiostreams")
-        ? redirectAioStreams(streams, streamRequest, url.origin)
-        : scopeHasProvider(streamRequest.scope, "torbox")
-          ? redirectTorboxStreams(streams, url.origin)
-          : streams;
+      let responseStreams = streams;
+      if (scopeHasProvider(streamRequest.scope, "aiostreams")) {
+        responseStreams = redirectAioStreams(responseStreams, streamRequest, url.origin);
+      }
+      if (scopeHasProvider(streamRequest.scope, "torbox")) {
+        responseStreams = redirectTorboxStreams(responseStreams, url.origin);
+      }
       const sourceLabel = process.env.DOOM_PROVIDER_MODE === "flix" ? "Doom FlixStreams"
         : process.env.DOOM_PROVIDER_MODE === "torbox" ? "Doom Torbox"
         : process.env.DOOM_PROVIDER_MODE === "lite" || process.env.DOOM_EXCLUDE_FLIXSTREAMS_TORBOX === "1" ? "Doom Lite"
