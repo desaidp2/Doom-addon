@@ -32,7 +32,8 @@ async function fetchAioStreams(stremioId, mediaType, season, episode) {
       "Accept": "application/json",
       "User-Agent": "Doom-addon/1.0"
     },
-    redirect: "follow"
+    redirect: "follow",
+    signal: AbortSignal.timeout(Number(process.env.AIOSTREAMS_REQUEST_TIMEOUT_MS || 15000))
   });
   if (!response.ok) {
     throw new Error(`${PROVIDER_NAME} returned HTTP ${response.status}`);
