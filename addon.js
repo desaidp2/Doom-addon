@@ -2379,7 +2379,7 @@ async function startStreamBuild(type, id, entries, requestContext = {}) {
     return null;
   }
 
-  return Object.assign(startProviderCollection(parsed, tmdbId, mediaInfo, entries, requestContext), { parsed, mediaInfo });
+  return Object.assign(startProviderCollection(parsed, tmdbId, mediaInfo, entries, Object.assign({}, requestContext, { mediaInfo })), { parsed, mediaInfo });
 }
 
 function providerEntriesForScope(scope) {
